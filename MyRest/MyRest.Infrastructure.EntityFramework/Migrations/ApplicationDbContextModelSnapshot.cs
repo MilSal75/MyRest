@@ -138,7 +138,8 @@ namespace MyRest.Infrastructure.EntityFramework.Migrations
 
                             b1.Property<string>("Value")
                                 .IsRequired()
-                                .HasColumnType("text")
+                                .HasMaxLength(50)
+                                .HasColumnType("character varying(50)")
                                 .HasColumnName("FirstName");
 
                             b1.HasKey("EmployeeId");
@@ -156,7 +157,8 @@ namespace MyRest.Infrastructure.EntityFramework.Migrations
 
                             b1.Property<string>("Value")
                                 .IsRequired()
-                                .HasColumnType("text")
+                                .HasMaxLength(50)
+                                .HasColumnType("character varying(50)")
                                 .HasColumnName("LastName");
 
                             b1.HasKey("EmployeeId");
@@ -174,7 +176,8 @@ namespace MyRest.Infrastructure.EntityFramework.Migrations
 
                             b1.Property<string>("Value")
                                 .IsRequired()
-                                .HasColumnType("text")
+                                .HasMaxLength(15)
+                                .HasColumnType("character varying(15)")
                                 .HasColumnName("Phone");
 
                             b1.HasKey("EmployeeId");
@@ -206,7 +209,8 @@ namespace MyRest.Infrastructure.EntityFramework.Migrations
 
                             b1.Property<string>("Value")
                                 .IsRequired()
-                                .HasColumnType("text")
+                                .HasMaxLength(50)
+                                .HasColumnType("character varying(50)")
                                 .HasColumnName("FirstName");
 
                             b1.HasKey("ManagerId");
@@ -224,7 +228,8 @@ namespace MyRest.Infrastructure.EntityFramework.Migrations
 
                             b1.Property<string>("Value")
                                 .IsRequired()
-                                .HasColumnType("text")
+                                .HasMaxLength(50)
+                                .HasColumnType("character varying(50)")
                                 .HasColumnName("LastName");
 
                             b1.HasKey("ManagerId");
@@ -242,7 +247,8 @@ namespace MyRest.Infrastructure.EntityFramework.Migrations
 
                             b1.Property<string>("Value")
                                 .IsRequired()
-                                .HasColumnType("text")
+                                .HasMaxLength(15)
+                                .HasColumnType("character varying(15)")
                                 .HasColumnName("Phone");
 
                             b1.HasKey("ManagerId");

@@ -1,6 +1,7 @@
 ﻿using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
 using MyRest.Domain.Entities;
+using MyRest.Domain.ValueObjects.Validators;
 
 namespace MyRest.Infrastructure.EntityFramework.Configurations;
 
@@ -9,28 +10,39 @@ public class EmployeeConfiguration : IEntityTypeConfiguration<Employee>
     public void Configure(EntityTypeBuilder<Employee> builder)
     {
         builder.ToTable("Employees");
-        builder.HasKey(e => e.Id);
 
-        builder.Property(e => e.Status).IsRequired();
+        builder.HasKey(employee => employee.Id);
 
-        builder.OwnsOne(e => e.FirstName, nameBuilder =>
+        builder.Property(employee => employee.Status)
+            .IsRequired();
+
+        builder.OwnsOne(employee => employee.FirstName, nameBuilder =>
         {
-            nameBuilder.Property(n => n.Value).HasColumnName("FirstName").IsRequired();
+            nameBuilder.Property(name => name.Value)
+                .HasColumnName("FirstName")
+                .HasMaxLength(PersonNameValidator.MAX_LENGTH)
+                .IsRequired();
         });
 
-        builder.OwnsOne(e => e.LastName, nameBuilder =>
+        builder.OwnsOne(employee => employee.LastName, nameBuilder =>
         {
-            nameBuilder.Property(n => n.Value).HasColumnName("LastName").IsRequired();
+            nameBuilder.Property(name => name.Value)
+                .HasColumnName("LastName")
+                .HasMaxLength(PersonNameValidator.MAX_LENGTH)
+                .IsRequired();
         });
 
-        builder.OwnsOne(e => e.Phone, phoneBuilder =>
+        builder.OwnsOne(employee => employee.Phone, phoneBuilder =>
         {
-            phoneBuilder.Property(p => p.Value).HasColumnName("Phone").IsRequired();
+            phoneBuilder.Property(phone => phone.Value)
+                .HasColumnName("Phone")
+                .HasMaxLength(PhoneNumberValidator.MAX_LENGTH)
+                .IsRequired();
         });
 
-        builder.HasOne(e => e.Manager)
-            .WithMany(m => m.Employees)
-            .HasForeignKey(e => e.ManagerId)
+        builder.HasOne(employee => employee.Manager)
+            .WithMany(manager => manager.Employees)
+            .HasForeignKey(employee => employee.ManagerId)
             .OnDelete(DeleteBehavior.Restrict);
     }
 }
