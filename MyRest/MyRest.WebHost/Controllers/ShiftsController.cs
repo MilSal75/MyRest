@@ -1,143 +1,52 @@
 ﻿using System.ComponentModel.DataAnnotations;
 using System.Text.Json.Serialization;
 using Microsoft.AspNetCore.Mvc;
-using Microsoft.EntityFrameworkCore;
-using MyRest.Domain.Entities;
-using MyRest.Domain.ValueObjects;
-using MyRest.Infrastructure.EntityFramework;
+using MyRest.Application;
 
 namespace MyRest.WebHost.Controllers;
 
 [ApiController]
 [Route("api/managers/{managerId:guid}/shifts")]
-public class ShiftsController(ApplicationDbContext db) : ControllerBase
+public class ShiftsController(ShiftsService service) : ControllerBase
 {
     [HttpPost]
     [ProducesResponseType(typeof(ShiftResponse), StatusCodes.Status201Created)]
     [ProducesResponseType(StatusCodes.Status400BadRequest)]
     [ProducesResponseType(StatusCodes.Status404NotFound)]
+    [ProducesResponseType(StatusCodes.Status409Conflict)]
     public async Task<IActionResult> Create(
-        Guid managerId,
-        CreateShiftRequest request,
-        CancellationToken cancellationToken)
+        Guid managerId, CreateShiftRequest request, CancellationToken ct)
     {
-        var manager = await db.Managers.SingleOrDefaultAsync(
-            manager => manager.Id == managerId,
-            cancellationToken);
-
-        if (manager is null)
-        {
-            return NotFound("Менеджер не найден.");
-        }
-
-        var shift = new Shift(
-            manager,
-            request.ShiftDate.UtcDateTime,
-            new ShiftDuration(request.DurationHours));
-
-        db.Shifts.Add(shift);
-        await db.SaveChangesAsync(cancellationToken);
-
-        var response = new ShiftResponse(
-            shift.Id,
-            managerId,
-            shift.ShiftDate,
-            shift.Duration.Value);
-
-        return CreatedAtAction(
-            nameof(GetById),
-            new { managerId, shiftId = shift.Id },
-            response);
+        var response = await service.CreateAsync(managerId, request.ShiftDate, request.DurationHours, ct);
+        return CreatedAtAction(nameof(GetById), new { managerId, shiftId = response.Id }, response);
     }
 
     [HttpGet]
     [ProducesResponseType(typeof(ShiftResponse[]), StatusCodes.Status200OK)]
     [ProducesResponseType(StatusCodes.Status404NotFound)]
-    public async Task<IActionResult> GetAll(
-        Guid managerId,
-        CancellationToken cancellationToken)
+    public async Task<IActionResult> GetAll(Guid managerId, CancellationToken ct)
     {
-        var managerExists = await db.Managers.AnyAsync(
-            manager => manager.Id == managerId,
-            cancellationToken);
-
-        if (!managerExists)
-        {
-            return NotFound("Менеджер не найден.");
-        }
-
-        var shifts = await db.Shifts
-            .AsNoTracking()
-            .Where(shift => shift.Manager.Id == managerId)
-            .OrderBy(shift => shift.ShiftDate)
-            .Select(shift => new ShiftResponse(
-                shift.Id,
-                managerId,
-                shift.ShiftDate,
-                shift.Duration.Value))
-            .ToArrayAsync(cancellationToken);
-
-        return Ok(shifts);
+        return Ok(await service.GetAllAsync(managerId, ct));
     }
 
     [HttpGet("{shiftId:guid}")]
     [ProducesResponseType(typeof(ShiftResponse), StatusCodes.Status200OK)]
     [ProducesResponseType(StatusCodes.Status404NotFound)]
-    public async Task<IActionResult> GetById(
-        Guid managerId,
-        Guid shiftId,
-        CancellationToken cancellationToken)
+    public async Task<IActionResult> GetById(Guid managerId, Guid shiftId, CancellationToken ct)
     {
-        var response = await db.Shifts
-            .AsNoTracking()
-            .Where(shift =>
-                shift.Id == shiftId &&
-                shift.Manager.Id == managerId)
-            .Select(shift => new ShiftResponse(
-                shift.Id,
-                managerId,
-                shift.ShiftDate,
-                shift.Duration.Value))
-            .SingleOrDefaultAsync(cancellationToken);
-
-        if (response is null)
-        {
-            return NotFound("Смена этого менеджера не найдена.");
-        }
-
-        return Ok(response);
+        return Ok(await service.GetByIdAsync(managerId, shiftId, ct));
     }
 
     [HttpDelete("{shiftId:guid}")]
     [ProducesResponseType(StatusCodes.Status204NoContent)]
     [ProducesResponseType(StatusCodes.Status404NotFound)]
-    public async Task<IActionResult> Delete(
-        Guid managerId,
-        Guid shiftId,
-        CancellationToken cancellationToken)
+    public async Task<IActionResult> Delete(Guid managerId, Guid shiftId, CancellationToken ct)
     {
-        var deletedCount = await db.Shifts
-            .Where(shift =>
-                shift.Id == shiftId &&
-                shift.Manager.Id == managerId)
-            .ExecuteDeleteAsync(cancellationToken);
-
-        if (deletedCount == 0)
-        {
-            return NotFound("Смена этого менеджера не найдена.");
-        }
-
+        await service.DeleteAsync(managerId, shiftId, ct);
         return NoContent();
     }
 }
 
 public record CreateShiftRequest(
     [property: JsonRequired] DateTimeOffset ShiftDate,
-    [property: JsonRequired]
-    [Range(1d, 12d)] double DurationHours);
-
-public record ShiftResponse(
-    Guid Id,
-    Guid ManagerId,
-    DateTime ShiftDate,
-    double DurationHours);
+    [property: JsonRequired][Range(1d, 12d)] double DurationHours);

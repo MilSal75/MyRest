@@ -1,12 +1,11 @@
 ﻿using Microsoft.AspNetCore.Mvc;
-using Microsoft.EntityFrameworkCore;
-using MyRest.Infrastructure.EntityFramework;
+using MyRest.Application;
 
 namespace MyRest.WebHost.Controllers;
 
 [ApiController]
 [Route("api/managers/{managerId:guid}/vacations")]
-public class ManagerVacationsController(ApplicationDbContext db) : ControllerBase
+public class ManagerVacationsController(ManagerVacationsService service) : ControllerBase
 {
     [HttpGet]
     [ProducesResponseType(typeof(ManagerVacationResponse[]), StatusCodes.Status200OK)]
@@ -14,23 +13,14 @@ public class ManagerVacationsController(ApplicationDbContext db) : ControllerBas
     public async Task<IActionResult> GetAll(
         Guid managerId, CancellationToken cancellationToken)
     {
-        if (!await db.Managers.AnyAsync(manager => manager.Id == managerId, cancellationToken))
+        var items = await service.GetAllAsync(managerId, cancellationToken);
+
+        if (items is null)
             return NotFound("Менеджер не найден.");
 
-        var vacations = await db.Vacations.AsNoTracking()
-            .Include(vacation => vacation.Employee)
-            .Where(vacation => vacation.Employee.ManagerId == managerId)
-            .OrderBy(vacation => vacation.StartDate)
-            .ToArrayAsync(cancellationToken);
-
-        return Ok(vacations.Select(vacation => new ManagerVacationResponse(
-            vacation.Id,
-            vacation.Employee.Id,
-            vacation.Employee.FirstName.Value,
-            vacation.Employee.LastName.Value,
-            vacation.StartDate,
-            vacation.EndDate,
-            vacation.Status.ToString())).ToArray());
+        return Ok(items.Select(item => new ManagerVacationResponse(
+            item.Id, item.EmployeeId, item.FirstName, item.LastName,
+            item.StartDate, item.EndDate, item.Status)).ToArray());
     }
 }
 

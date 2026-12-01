@@ -1,20 +1,29 @@
+using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.Mvc.Filters;
 using Microsoft.EntityFrameworkCore;
-using MyRest.Infrastructure.EntityFramework;
+using MyRest.Application;
+using MyRest.Domain.Exceptions;
 using MyRest.Domain.Repositories.Abstractions;
+using MyRest.Infrastructure.EntityFramework;
 using MyRest.Infrastructure.EntityFramework.RepositoriesEF;
 
 var builder = WebApplication.CreateBuilder(args);
 
-// Add services to the container.
 var connectionString = builder.Configuration.GetConnectionString("DefaultConnection");
 builder.Services.AddDbContext<ApplicationDbContext>(options =>
     options.UseNpgsql(connectionString));
 
 builder.Services.AddScoped<IEmployeeRepository, EmployeeRepository>();
 builder.Services.AddScoped<IManagerRepository, ManagerRepository>();
+builder.Services.AddScoped<IVacationReadRepository, VacationReadRepository>();
+builder.Services.AddScoped<IWorkflowStore, WorkflowStore>();
 
-builder.Services.AddControllers();
-// Learn more about configuring Swagger/OpenAPI at https://aka.ms/aspnetcore/swashbuckle
+builder.Services.AddScoped<ManagerVacationsService>();
+builder.Services.AddScoped<PeopleService>();
+builder.Services.AddScoped<EmployeeVacationsService>();
+builder.Services.AddScoped<ShiftsService>();
+
+builder.Services.AddControllers(options => options.Filters.Add<WorkflowErrorFilter>());
 builder.Services.AddEndpointsApiExplorer();
 builder.Services.AddSwaggerGen();
 
@@ -26,7 +35,6 @@ using (var scope = app.Services.CreateScope())
     db.Database.Migrate();
 }
 
-// Configure the HTTP request pipeline.
 if (app.Environment.IsDevelopment())
 {
     app.UseSwagger();
@@ -34,9 +42,28 @@ if (app.Environment.IsDevelopment())
 }
 
 app.UseHttpsRedirection();
-
 app.UseAuthorization();
-
 app.MapControllers();
-
 app.Run();
+
+public class WorkflowErrorFilter : IExceptionFilter
+{
+    public void OnException(ExceptionContext context)
+    {
+        var statusCode = context.Exception switch
+        {
+            EmployeeNotBelongManagerException => StatusCodes.Status403Forbidden,
+            WorkflowException { Error: WorkflowError.BadRequest } => StatusCodes.Status400BadRequest,
+            WorkflowException { Error: WorkflowError.Forbidden } => StatusCodes.Status403Forbidden,
+            WorkflowException { Error: WorkflowError.NotFound } => StatusCodes.Status404NotFound,
+            WorkflowException { Error: WorkflowError.Conflict } => StatusCodes.Status409Conflict,
+            _ => 0
+        };
+
+        if (statusCode == 0)
+            return;
+
+        context.Result = new ObjectResult(context.Exception.Message) { StatusCode = statusCode };
+        context.ExceptionHandled = true;
+    }
+}
