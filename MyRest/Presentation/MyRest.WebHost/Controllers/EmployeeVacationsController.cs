@@ -1,4 +1,5 @@
-﻿using System.Text.Json.Serialization;
+﻿using MyRest.WebHost.Filters;
+using MyRest.WebHost.Requests.Vacations;
 using Microsoft.AspNetCore.Mvc;
 using MyRest.Application;
 
@@ -9,6 +10,7 @@ namespace MyRest.WebHost.Controllers;
 public class EmployeeVacationsController(EmployeeVacationsService service) : ControllerBase
 {
     [HttpPost]
+    [TypeFilter(typeof(RequestValidationFilter<CreateVacationRequest>))]
     [ProducesResponseType(typeof(CreatedVacationResponse), StatusCodes.Status201Created)]
     [ProducesResponseType(StatusCodes.Status400BadRequest)]
     [ProducesResponseType(StatusCodes.Status404NotFound)]
@@ -21,6 +23,7 @@ public class EmployeeVacationsController(EmployeeVacationsService service) : Con
     }
 
     [HttpPost("{vacationId:guid}/approve")]
+    [TypeFilter(typeof(RequestValidationFilter<VacationDecisionRequest>))]
     [ProducesResponseType(typeof(VacationDecisionResponse), StatusCodes.Status200OK)]
     [ProducesResponseType(StatusCodes.Status400BadRequest)]
     [ProducesResponseType(StatusCodes.Status403Forbidden)]
@@ -33,6 +36,7 @@ public class EmployeeVacationsController(EmployeeVacationsService service) : Con
     }
 
     [HttpPost("{vacationId:guid}/reject")]
+    [TypeFilter(typeof(RequestValidationFilter<VacationDecisionRequest>))]
     [ProducesResponseType(typeof(VacationDecisionResponse), StatusCodes.Status200OK)]
     [ProducesResponseType(StatusCodes.Status400BadRequest)]
     [ProducesResponseType(StatusCodes.Status403Forbidden)]
@@ -45,8 +49,3 @@ public class EmployeeVacationsController(EmployeeVacationsService service) : Con
     }
 }
 
-public record CreateVacationRequest(
-    [property: JsonRequired] DateOnly StartDate,
-    [property: JsonRequired] DateOnly EndDate);
-
-public record VacationDecisionRequest([property: JsonRequired] Guid ManagerId);

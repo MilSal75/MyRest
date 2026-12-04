@@ -1,5 +1,5 @@
-﻿using System.ComponentModel.DataAnnotations;
-using System.Text.Json.Serialization;
+﻿using MyRest.WebHost.Filters;
+using MyRest.WebHost.Requests.Shifts;
 using Microsoft.AspNetCore.Mvc;
 using MyRest.Application;
 
@@ -10,6 +10,7 @@ namespace MyRest.WebHost.Controllers;
 public class ShiftsController(ShiftsService service) : ControllerBase
 {
     [HttpPost]
+    [TypeFilter(typeof(RequestValidationFilter<CreateShiftRequest>))]
     [ProducesResponseType(typeof(ShiftResponse), StatusCodes.Status201Created)]
     [ProducesResponseType(StatusCodes.Status400BadRequest)]
     [ProducesResponseType(StatusCodes.Status404NotFound)]
@@ -46,7 +47,3 @@ public class ShiftsController(ShiftsService service) : ControllerBase
         return NoContent();
     }
 }
-
-public record CreateShiftRequest(
-    [property: JsonRequired] DateTimeOffset ShiftDate,
-    [property: JsonRequired][Range(1d, 12d)] double DurationHours);

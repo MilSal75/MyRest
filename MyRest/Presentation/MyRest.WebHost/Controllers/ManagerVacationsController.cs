@@ -1,5 +1,6 @@
 ﻿using Microsoft.AspNetCore.Mvc;
 using MyRest.Application;
+using MyRest.WebHost.Responses.Vacations;
 
 namespace MyRest.WebHost.Controllers;
 
@@ -23,7 +24,3 @@ public class ManagerVacationsController(ManagerVacationsService service) : Contr
             item.StartDate, item.EndDate, item.Status)).ToArray());
     }
 }
-
-public record ManagerVacationResponse(
-    Guid Id, Guid EmployeeId, string FirstName, string LastName,
-    DateOnly StartDate, DateOnly EndDate, string Status);

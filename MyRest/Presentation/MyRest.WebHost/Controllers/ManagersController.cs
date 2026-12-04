@@ -1,4 +1,6 @@
-﻿using System.ComponentModel.DataAnnotations;
+﻿using MyRest.WebHost.Filters;
+using MyRest.WebHost.Requests.Managers;
+using MyRest.WebHost.Requests.Employees;
 using Microsoft.AspNetCore.Mvc;
 using MyRest.Application;
 
@@ -9,6 +11,7 @@ namespace MyRest.WebHost.Controllers;
 public class ManagersController(PeopleService service) : ControllerBase
 {
     [HttpPost]
+    [TypeFilter(typeof(RequestValidationFilter<CreateManagerRequest>))]
     [ProducesResponseType(typeof(ManagerResponse), StatusCodes.Status201Created)]
     [ProducesResponseType(StatusCodes.Status400BadRequest)]
     public async Task<IActionResult> Create(CreateManagerRequest request, CancellationToken ct)
@@ -20,6 +23,7 @@ public class ManagersController(PeopleService service) : ControllerBase
     }
 
     [HttpPost("{managerId:guid}/employees")]
+    [TypeFilter(typeof(RequestValidationFilter<HireEmployeeRequest>))]
     [ProducesResponseType(typeof(EmployeeResponse), StatusCodes.Status201Created)]
     [ProducesResponseType(StatusCodes.Status400BadRequest)]
     [ProducesResponseType(StatusCodes.Status404NotFound)]
@@ -43,12 +47,3 @@ public class ManagersController(PeopleService service) : ControllerBase
     }
 }
 
-public record CreateManagerRequest(
-    [Required, StringLength(50, MinimumLength = 2)] string FirstName,
-    [Required, StringLength(50, MinimumLength = 2)] string LastName,
-    [Required, StringLength(15, MinimumLength = 7)] string Phone);
-
-public record HireEmployeeRequest(
-    [Required, StringLength(50, MinimumLength = 2)] string FirstName,
-    [Required, StringLength(50, MinimumLength = 2)] string LastName,
-    [Required, StringLength(15, MinimumLength = 7)] string Phone);
