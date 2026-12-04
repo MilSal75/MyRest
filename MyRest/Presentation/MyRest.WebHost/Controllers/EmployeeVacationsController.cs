@@ -1,6 +1,7 @@
 ﻿// Подать и одобрить заявку на отпуск.
 using System.Data;
-using System.Text.Json.Serialization;
+using MyRest.WebHost.Requests.Vacations;
+using MyRest.WebHost.Responses.Vacations;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using MyRest.Domain.Entities;
@@ -164,17 +165,3 @@ public class EmployeeVacationsController(ApplicationDbContext db) : ControllerBa
             vacation.Status.ToString(), vacation.Employee.LastVacationDate));
     }
 }
-
-public record CreateVacationRequest(
-    [property: JsonRequired] DateOnly StartDate,
-    [property: JsonRequired] DateOnly EndDate);
-
-public record VacationDecisionRequest(
-    [property: JsonRequired] Guid ManagerId);
-
-public record CreatedVacationResponse(
-    Guid Id, Guid EmployeeId, DateOnly StartDate, DateOnly EndDate, string Status);
-
-public record VacationDecisionResponse(
-    Guid Id, Guid EmployeeId, DateOnly StartDate, DateOnly EndDate,
-    string Status, DateOnly? LastVacationDate);
