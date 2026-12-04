@@ -1,11 +1,11 @@
 ﻿using System.Data;
 using Microsoft.AspNetCore.Mvc;
-using Microsoft.AspNetCore.Mvc.Filters;
+using MyRest.WebHost.Filters;
+using MyRest.WebHost.Responses.Shifts;
 using Microsoft.EntityFrameworkCore;
 using MyRest.Domain.Entities;
 using MyRest.Domain.Enums;
 using MyRest.Infrastructure.EntityFramework;
-using Npgsql;
 
 namespace MyRest.WebHost.Controllers;
 
@@ -139,28 +139,3 @@ public class ShiftAssignmentsController(ApplicationDbContext db) : ControllerBas
     }
 }
 
-public record AssignmentResponse(
-    Guid AssignmentId, Guid ShiftId, Guid EmployeeId, string Status);
-
-public record EmployeeShiftResponse(
-    Guid AssignmentId, Guid ShiftId, DateTime ShiftDate, double DurationHours, string Status);
-
-public record ShiftColleagueResponse(Guid Id, string FirstName, string LastName);
-
-public sealed class ShiftWriteConflictAttribute : ExceptionFilterAttribute
-{
-    public override void OnException(ExceptionContext context)
-    {
-        var postgres = context.Exception.GetBaseException() as PostgresException;
-
-        if (context.Exception is DbUpdateConcurrencyException ||
-            postgres?.SqlState is PostgresErrorCodes.SerializationFailure
-                or PostgresErrorCodes.DeadlockDetected
-                or PostgresErrorCodes.ForeignKeyViolation)
-        {
-            context.Result = new ConflictObjectResult(
-                "Данные изменились во время запроса. Обновите страницу и повторите действие.");
-            context.ExceptionHandled = true;
-        }
-    }
-}

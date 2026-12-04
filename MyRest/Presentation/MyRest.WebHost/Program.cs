@@ -6,6 +6,12 @@ using MyRest.Infrastructure.EntityFramework;
 using MyRest.Infrastructure.EntityFramework.RepositoriesEF;
 using MyRest.WebHost.Requests.Vacations;
 using MyRest.WebHost.Validators.Vacations;
+using MyRest.WebHost.Requests.Employees;
+using MyRest.WebHost.Requests.Managers;
+using MyRest.WebHost.Requests.Shifts;
+using MyRest.WebHost.Validators.Employees;
+using MyRest.WebHost.Validators.Managers;
+using MyRest.WebHost.Validators.Shifts;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -19,6 +25,9 @@ builder.Services.AddScoped<IManagerRepository, ManagerRepository>();
 
 builder.Services.AddScoped<FluentValidation.IValidator<CreateVacationRequest>, CreateVacationRequestValidator>();
 builder.Services.AddScoped<FluentValidation.IValidator<VacationDecisionRequest>, VacationDecisionRequestValidator>();
+builder.Services.AddScoped<FluentValidation.IValidator<CreateManagerRequest>, CreateManagerRequestValidator>();
+builder.Services.AddScoped<FluentValidation.IValidator<HireEmployeeRequest>, HireEmployeeRequestValidator>();
+builder.Services.AddScoped<FluentValidation.IValidator<CreateShiftRequest>, CreateShiftRequestValidator>();
 builder.Services.AddControllers();
 // Learn more about configuring Swagger/OpenAPI at https://aka.ms/aspnetcore/swashbuckle
 builder.Services.AddEndpointsApiExplorer();

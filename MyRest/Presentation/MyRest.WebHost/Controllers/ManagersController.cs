@@ -1,5 +1,9 @@
 ﻿//создать менеджера и нанять/уволить сотрудника
-using System.ComponentModel.DataAnnotations;
+using MyRest.WebHost.Filters;
+using MyRest.WebHost.Requests.Employees;
+using MyRest.WebHost.Requests.Managers;
+using MyRest.WebHost.Responses.Employees;
+using MyRest.WebHost.Responses.Managers;
 using Microsoft.AspNetCore.Mvc;
 using MyRest.Domain.Entities;
 using MyRest.Domain.Exceptions;
@@ -24,6 +28,7 @@ public class ManagersController : ControllerBase
     }
 
     [HttpPost]
+    [TypeFilter(typeof(RequestValidationFilter<CreateManagerRequest>))]
     [ProducesResponseType(typeof(ManagerResponse), StatusCodes.Status201Created)]
     [ProducesResponseType(StatusCodes.Status400BadRequest)]
     public async Task<IActionResult> Create(
@@ -46,6 +51,7 @@ public class ManagersController : ControllerBase
     }
 
     [HttpPost("{managerId:guid}/employees")]
+    [TypeFilter(typeof(RequestValidationFilter<HireEmployeeRequest>))]
     [ProducesResponseType(typeof(EmployeeResponse), StatusCodes.Status201Created)]
     [ProducesResponseType(StatusCodes.Status400BadRequest)]
     [ProducesResponseType(StatusCodes.Status404NotFound)]
@@ -131,18 +137,3 @@ public class ManagersController : ControllerBase
             employee.Status.ToString()));
     }
 }
-
-public record CreateManagerRequest(
-    [Required, StringLength(50, MinimumLength = 2)] string FirstName,
-    [Required, StringLength(50, MinimumLength = 2)] string LastName,
-    [Required, StringLength(15, MinimumLength = 7)] string Phone);
-
-public record HireEmployeeRequest(
-    [Required, StringLength(50, MinimumLength = 2)] string FirstName,
-    [Required, StringLength(50, MinimumLength = 2)] string LastName,
-    [Required, StringLength(15, MinimumLength = 7)] string Phone);
-
-public record ManagerResponse(
-    Guid Id,
-    string FirstName,
-    string LastName);

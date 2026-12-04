@@ -2,6 +2,7 @@
 using Microsoft.AspNetCore.Mvc;
 using MyRest.Domain.Entities;
 using MyRest.Domain.Repositories.Abstractions;
+using MyRest.WebHost.Responses.Employees;
 
 namespace MyRest.WebHost.Controllers;
 
@@ -45,10 +46,3 @@ public class EmployeesController(IEmployeeRepository employeeRepository) : Contr
             employee.Status.ToString());
     }
 }
-
-public record EmployeeResponse(
-    Guid Id,
-    string FirstName,
-    string LastName,
-    Guid ManagerId,
-    string Status);

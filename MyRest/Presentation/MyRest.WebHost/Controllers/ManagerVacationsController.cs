@@ -1,5 +1,6 @@
 ﻿using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
+using MyRest.WebHost.Responses.Vacations;
 using MyRest.Infrastructure.EntityFramework;
 
 namespace MyRest.WebHost.Controllers;
@@ -33,7 +34,3 @@ public class ManagerVacationsController(ApplicationDbContext db) : ControllerBas
             vacation.Status.ToString())).ToArray());
     }
 }
-
-public record ManagerVacationResponse(
-    Guid Id, Guid EmployeeId, string FirstName, string LastName,
-    DateOnly StartDate, DateOnly EndDate, string Status);
