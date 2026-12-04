@@ -1,4 +1,5 @@
 ﻿// Подать и одобрить заявку на отпуск.
+using MyRest.WebHost.Filters;
 using System.Data;
 using MyRest.WebHost.Requests.Vacations;
 using MyRest.WebHost.Responses.Vacations;
@@ -16,6 +17,7 @@ namespace MyRest.WebHost.Controllers;
 public class EmployeeVacationsController(ApplicationDbContext db) : ControllerBase
 {
     [HttpPost]
+    [TypeFilter(typeof(RequestValidationFilter<CreateVacationRequest>))]
     [ProducesResponseType(typeof(CreatedVacationResponse), StatusCodes.Status201Created)]
     [ProducesResponseType(StatusCodes.Status400BadRequest)]
     [ProducesResponseType(StatusCodes.Status404NotFound)]
@@ -72,6 +74,7 @@ public class EmployeeVacationsController(ApplicationDbContext db) : ControllerBa
     }
 
     [HttpPost("{vacationId:guid}/approve")]
+    [TypeFilter(typeof(RequestValidationFilter<VacationDecisionRequest>))]
     [ProducesResponseType(typeof(VacationDecisionResponse), StatusCodes.Status200OK)]
     [ProducesResponseType(StatusCodes.Status400BadRequest)]
     [ProducesResponseType(StatusCodes.Status403Forbidden)]
@@ -90,6 +93,7 @@ public class EmployeeVacationsController(ApplicationDbContext db) : ControllerBa
     }
 
     [HttpPost("{vacationId:guid}/reject")]
+    [TypeFilter(typeof(RequestValidationFilter<VacationDecisionRequest>))]
     [ProducesResponseType(typeof(VacationDecisionResponse), StatusCodes.Status200OK)]
     [ProducesResponseType(StatusCodes.Status400BadRequest)]
     [ProducesResponseType(StatusCodes.Status403Forbidden)]
