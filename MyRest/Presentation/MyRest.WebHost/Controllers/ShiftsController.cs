@@ -1,9 +1,9 @@
-﻿using MyRest.WebHost.Filters;
-using MyRest.WebHost.Requests.Shifts;
-using Microsoft.AspNetCore.Mvc;
+﻿using Microsoft.AspNetCore.Mvc;
 using MyRest.Application.Services.Abstractions;
-using MyRest.Application.Models.Shifts;
+using MyRest.WebHost.Filters;
 using MyRest.WebHost.Mapping;
+using MyRest.WebHost.Requests.Shifts;
+using MyRest.WebHost.Responses.Shifts;
 
 namespace MyRest.WebHost.Controllers;
 
@@ -22,7 +22,7 @@ public class ShiftsController(IShiftsService service) : ControllerBase
     {
         var result = await service.CreateAsync(managerId, request.ShiftDate, request.DurationHours, ct);
         return result.ToActionResult(value =>
-            CreatedAtAction(nameof(GetById), new { managerId, shiftId = value.Id }, value));
+            CreatedAtAction(nameof(GetById), new { managerId, shiftId = value.Id }, value.ToResponse()));
     }
 
     [HttpGet]
@@ -31,7 +31,7 @@ public class ShiftsController(IShiftsService service) : ControllerBase
     public async Task<IActionResult> GetAll(Guid managerId, CancellationToken ct)
     {
         var result = await service.GetAllAsync(managerId, ct);
-        return result.ToActionResult(value => Ok(value));
+        return result.ToActionResult(value => Ok(value.Select(item => item.ToResponse()).ToArray()));
     }
 
     [HttpGet("{shiftId:guid}")]
@@ -40,7 +40,7 @@ public class ShiftsController(IShiftsService service) : ControllerBase
     public async Task<IActionResult> GetById(Guid managerId, Guid shiftId, CancellationToken ct)
     {
         var result = await service.GetByIdAsync(managerId, shiftId, ct);
-        return result.ToActionResult(value => Ok(value));
+        return result.ToActionResult(value => Ok(value.ToResponse()));
     }
 
     [HttpDelete("{shiftId:guid}")]

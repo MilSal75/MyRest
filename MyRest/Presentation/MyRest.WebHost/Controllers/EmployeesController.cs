@@ -1,7 +1,7 @@
 ﻿using Microsoft.AspNetCore.Mvc;
-using MyRest.Application.Models.Employees;
 using MyRest.Application.Services.Abstractions;
 using MyRest.WebHost.Mapping;
+using MyRest.WebHost.Responses.Employees;
 
 namespace MyRest.WebHost.Controllers;
 
@@ -13,7 +13,8 @@ public class EmployeesController(IPeopleService service) : ControllerBase
     [ProducesResponseType(typeof(EmployeeResponse[]), StatusCodes.Status200OK)]
     public async Task<IActionResult> GetAll(CancellationToken ct)
     {
-        return Ok(await service.GetEmployeesAsync(ct));
+        var employees = await service.GetEmployeesAsync(ct);
+        return Ok(employees.Select(employee => employee.ToResponse()).ToArray());
     }
 
     [HttpGet("{employeeId:guid}")]
@@ -22,6 +23,6 @@ public class EmployeesController(IPeopleService service) : ControllerBase
     public async Task<IActionResult> GetById(Guid employeeId, CancellationToken ct)
     {
         var result = await service.GetEmployeeAsync(employeeId, ct);
-        return result.ToActionResult(value => Ok(value));
+        return result.ToActionResult(value => Ok(value.ToResponse()));
     }
 }

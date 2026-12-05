@@ -1,5 +1,6 @@
 ﻿using Microsoft.AspNetCore.Mvc;
 using MyRest.Application.Services.Abstractions;
+using MyRest.WebHost.Mapping;
 using MyRest.WebHost.Responses.Vacations;
 
 namespace MyRest.WebHost.Controllers;
@@ -19,8 +20,6 @@ public class ManagerVacationsController(IManagerVacationsService service) : Cont
         if (items is null)
             return NotFound("Менеджер не найден.");
 
-        return Ok(items.Select(item => new ManagerVacationResponse(
-            item.Id, item.EmployeeId, item.FirstName, item.LastName,
-            item.StartDate, item.EndDate, item.Status)).ToArray());
+        return Ok(items.Select(item => item.ToResponse()).ToArray());
     }
 }

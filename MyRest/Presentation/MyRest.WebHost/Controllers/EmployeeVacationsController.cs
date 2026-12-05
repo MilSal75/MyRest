@@ -1,9 +1,9 @@
-﻿using MyRest.WebHost.Filters;
-using MyRest.WebHost.Requests.Vacations;
-using Microsoft.AspNetCore.Mvc;
+﻿using Microsoft.AspNetCore.Mvc;
 using MyRest.Application.Services.Abstractions;
-using MyRest.Application.Models.Vacations;
+using MyRest.WebHost.Filters;
 using MyRest.WebHost.Mapping;
+using MyRest.WebHost.Requests.Vacations;
+using MyRest.WebHost.Responses.Vacations;
 
 namespace MyRest.WebHost.Controllers;
 
@@ -21,7 +21,7 @@ public class EmployeeVacationsController(IEmployeeVacationsService service) : Co
         Guid employeeId, CreateVacationRequest request, CancellationToken ct)
     {
         var result = await service.RequestAsync(employeeId, request.StartDate, request.EndDate, ct);
-        return result.ToActionResult(value => StatusCode(StatusCodes.Status201Created, value));
+        return result.ToActionResult(value => StatusCode(StatusCodes.Status201Created, value.ToResponse()));
     }
 
     [HttpPost("{vacationId:guid}/approve")]
@@ -35,7 +35,7 @@ public class EmployeeVacationsController(IEmployeeVacationsService service) : Co
         Guid employeeId, Guid vacationId, VacationDecisionRequest request, CancellationToken ct)
     {
         var result = await service.ApproveAsync(employeeId, vacationId, request.ManagerId, ct);
-        return result.ToActionResult(value => Ok(value));
+        return result.ToActionResult(value => Ok(value.ToResponse()));
     }
 
     [HttpPost("{vacationId:guid}/reject")]
@@ -49,7 +49,6 @@ public class EmployeeVacationsController(IEmployeeVacationsService service) : Co
         Guid employeeId, Guid vacationId, VacationDecisionRequest request, CancellationToken ct)
     {
         var result = await service.RejectAsync(employeeId, vacationId, request.ManagerId, ct);
-        return result.ToActionResult(value => Ok(value));
+        return result.ToActionResult(value => Ok(value.ToResponse()));
     }
 }
-

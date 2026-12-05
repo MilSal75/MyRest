@@ -1,11 +1,11 @@
-﻿using MyRest.WebHost.Filters;
-using MyRest.WebHost.Requests.Managers;
-using MyRest.WebHost.Requests.Employees;
-using Microsoft.AspNetCore.Mvc;
+﻿using Microsoft.AspNetCore.Mvc;
 using MyRest.Application.Services.Abstractions;
+using MyRest.WebHost.Filters;
 using MyRest.WebHost.Mapping;
-using MyRest.Application.Models.Employees;
-using MyRest.Application.Models.Managers;
+using MyRest.WebHost.Requests.Employees;
+using MyRest.WebHost.Requests.Managers;
+using MyRest.WebHost.Responses.Employees;
+using MyRest.WebHost.Responses.Managers;
 
 namespace MyRest.WebHost.Controllers;
 
@@ -21,7 +21,8 @@ public class ManagersController(IPeopleService service) : ControllerBase
     {
         var result = await service.CreateManagerAsync(
             request.FirstName, request.LastName, request.Phone, ct);
-        return result.ToActionResult(value => StatusCode(StatusCodes.Status201Created, value));
+
+        return result.ToActionResult(value => StatusCode(StatusCodes.Status201Created, value.ToResponse()));
     }
 
     [HttpPost("{managerId:guid}/employees")]
@@ -34,7 +35,8 @@ public class ManagersController(IPeopleService service) : ControllerBase
     {
         var result = await service.HireAsync(
             managerId, request.FirstName, request.LastName, request.Phone, ct);
-        return result.ToActionResult(value => StatusCode(StatusCodes.Status201Created, value));
+
+        return result.ToActionResult(value => StatusCode(StatusCodes.Status201Created, value.ToResponse()));
     }
 
     [HttpPost("{managerId:guid}/employees/{employeeId:guid}/fire")]
@@ -45,7 +47,6 @@ public class ManagersController(IPeopleService service) : ControllerBase
     public async Task<IActionResult> FireEmployee(Guid managerId, Guid employeeId, CancellationToken ct)
     {
         var result = await service.FireAsync(managerId, employeeId, ct);
-        return result.ToActionResult(value => Ok(value));
+        return result.ToActionResult(value => Ok(value.ToResponse()));
     }
 }
-
