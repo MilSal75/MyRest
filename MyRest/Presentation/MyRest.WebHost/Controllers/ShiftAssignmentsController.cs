@@ -1,11 +1,13 @@
 ﻿using Microsoft.AspNetCore.Mvc;
-using MyRest.Application;
+using MyRest.Application.Services.Abstractions;
+using MyRest.Application.Models.Shifts;
+using MyRest.WebHost.Mapping;
 
 namespace MyRest.WebHost.Controllers;
 
 [ApiController]
 [Route("api")]
-public class ShiftAssignmentsController(ShiftsService service) : ControllerBase
+public class ShiftAssignmentsController(IShiftsService service) : ControllerBase
 {
     [HttpPost("managers/{managerId:guid}/shifts/{shiftId:guid}/employees/{employeeId:guid}")]
     [ProducesResponseType(typeof(AssignmentResponse), StatusCodes.Status201Created)]
@@ -15,8 +17,8 @@ public class ShiftAssignmentsController(ShiftsService service) : ControllerBase
     public async Task<IActionResult> Assign(
         Guid managerId, Guid shiftId, Guid employeeId, CancellationToken ct)
     {
-        var response = await service.AssignAsync(managerId, shiftId, employeeId, ct);
-        return StatusCode(StatusCodes.Status201Created, response);
+        var result = await service.AssignAsync(managerId, shiftId, employeeId, ct);
+        return result.ToActionResult(value => StatusCode(StatusCodes.Status201Created, value));
     }
 
     [HttpGet("employees/{employeeId:guid}/shifts")]
@@ -24,7 +26,8 @@ public class ShiftAssignmentsController(ShiftsService service) : ControllerBase
     [ProducesResponseType(StatusCodes.Status404NotFound)]
     public async Task<IActionResult> GetEmployeeShifts(Guid employeeId, CancellationToken ct)
     {
-        return Ok(await service.GetEmployeeShiftsAsync(employeeId, ct));
+        var result = await service.GetEmployeeShiftsAsync(employeeId, ct);
+        return result.ToActionResult(value => Ok(value));
     }
 
     [HttpGet("employees/{employeeId:guid}/shifts/{shiftId:guid}/colleagues")]
@@ -32,7 +35,8 @@ public class ShiftAssignmentsController(ShiftsService service) : ControllerBase
     [ProducesResponseType(StatusCodes.Status404NotFound)]
     public async Task<IActionResult> GetColleagues(Guid employeeId, Guid shiftId, CancellationToken ct)
     {
-        return Ok(await service.GetColleaguesAsync(employeeId, shiftId, ct));
+        var result = await service.GetColleaguesAsync(employeeId, shiftId, ct);
+        return result.ToActionResult(value => Ok(value));
     }
 
     [HttpPost("employees/{employeeId:guid}/shifts/{shiftId:guid}/attendance")]
@@ -41,6 +45,7 @@ public class ShiftAssignmentsController(ShiftsService service) : ControllerBase
     [ProducesResponseType(StatusCodes.Status409Conflict)]
     public async Task<IActionResult> MarkAttendance(Guid employeeId, Guid shiftId, CancellationToken ct)
     {
-        return Ok(await service.MarkAttendanceAsync(employeeId, shiftId, ct));
+        var result = await service.MarkAttendanceAsync(employeeId, shiftId, ct);
+        return result.ToActionResult(value => Ok(value));
     }
 }

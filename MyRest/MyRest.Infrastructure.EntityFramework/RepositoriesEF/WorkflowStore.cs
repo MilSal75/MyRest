@@ -1,6 +1,7 @@
 ﻿using System.Data;
 using Microsoft.EntityFrameworkCore;
-using MyRest.Application;
+using MyRest.Application.Models.Results;
+using MyRest.Application.Services.Abstractions;
 using MyRest.Domain.Entities;
 using MyRest.Domain.Enums;
 using Npgsql;
@@ -9,7 +10,8 @@ namespace MyRest.Infrastructure.EntityFramework.RepositoriesEF;
 
 public class WorkflowStore(ApplicationDbContext db) : IWorkflowStore
 {
-    public async Task<T> WriteAsync<T>(Func<Task<T>> action, CancellationToken ct)
+    public async Task<OperationResult<T>> WriteAsync<T>(
+     Func<Task<OperationResult<T>>> action, CancellationToken ct)
     {
         await using var transaction = await db.Database.BeginTransactionAsync(
             IsolationLevel.Serializable, ct);
@@ -17,6 +19,9 @@ public class WorkflowStore(ApplicationDbContext db) : IWorkflowStore
         try
         {
             var result = await action();
+            if (!result.IsSuccessful)
+                return result;
+
             await db.SaveChangesAsync(ct);
             await transaction.CommitAsync(ct);
             return result;
@@ -29,7 +34,7 @@ public class WorkflowStore(ApplicationDbContext db) : IWorkflowStore
                     or PostgresErrorCodes.ForeignKeyViolation
             })
         {
-            throw new WorkflowException(WorkflowError.Conflict,
+            return OperationResult<T>.Failure(OperationError.Conflict,
                 "Данные изменились во время запроса. Обновите страницу и повторите действие.");
         }
     }

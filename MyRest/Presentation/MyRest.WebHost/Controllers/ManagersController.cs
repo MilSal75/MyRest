@@ -2,13 +2,16 @@
 using MyRest.WebHost.Requests.Managers;
 using MyRest.WebHost.Requests.Employees;
 using Microsoft.AspNetCore.Mvc;
-using MyRest.Application;
+using MyRest.Application.Services.Abstractions;
+using MyRest.WebHost.Mapping;
+using MyRest.Application.Models.Employees;
+using MyRest.Application.Models.Managers;
 
 namespace MyRest.WebHost.Controllers;
 
 [ApiController]
 [Route("api/managers")]
-public class ManagersController(PeopleService service) : ControllerBase
+public class ManagersController(IPeopleService service) : ControllerBase
 {
     [HttpPost]
     [TypeFilter(typeof(RequestValidationFilter<CreateManagerRequest>))]
@@ -16,10 +19,9 @@ public class ManagersController(PeopleService service) : ControllerBase
     [ProducesResponseType(StatusCodes.Status400BadRequest)]
     public async Task<IActionResult> Create(CreateManagerRequest request, CancellationToken ct)
     {
-        var response = await service.CreateManagerAsync(
+        var result = await service.CreateManagerAsync(
             request.FirstName, request.LastName, request.Phone, ct);
-
-        return StatusCode(StatusCodes.Status201Created, response);
+        return result.ToActionResult(value => StatusCode(StatusCodes.Status201Created, value));
     }
 
     [HttpPost("{managerId:guid}/employees")]
@@ -30,10 +32,9 @@ public class ManagersController(PeopleService service) : ControllerBase
     public async Task<IActionResult> HireEmployee(
         Guid managerId, HireEmployeeRequest request, CancellationToken ct)
     {
-        var response = await service.HireAsync(
+        var result = await service.HireAsync(
             managerId, request.FirstName, request.LastName, request.Phone, ct);
-
-        return StatusCode(StatusCodes.Status201Created, response);
+        return result.ToActionResult(value => StatusCode(StatusCodes.Status201Created, value));
     }
 
     [HttpPost("{managerId:guid}/employees/{employeeId:guid}/fire")]
@@ -43,7 +44,8 @@ public class ManagersController(PeopleService service) : ControllerBase
     [ProducesResponseType(StatusCodes.Status409Conflict)]
     public async Task<IActionResult> FireEmployee(Guid managerId, Guid employeeId, CancellationToken ct)
     {
-        return Ok(await service.FireAsync(managerId, employeeId, ct));
+        var result = await service.FireAsync(managerId, employeeId, ct);
+        return result.ToActionResult(value => Ok(value));
     }
 }
 

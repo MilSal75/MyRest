@@ -1,11 +1,13 @@
 ﻿using Microsoft.AspNetCore.Mvc;
-using MyRest.Application;
+using MyRest.Application.Models.Employees;
+using MyRest.Application.Services.Abstractions;
+using MyRest.WebHost.Mapping;
 
 namespace MyRest.WebHost.Controllers;
 
 [ApiController]
 [Route("api/employees")]
-public class EmployeesController(PeopleService service) : ControllerBase
+public class EmployeesController(IPeopleService service) : ControllerBase
 {
     [HttpGet]
     [ProducesResponseType(typeof(EmployeeResponse[]), StatusCodes.Status200OK)]
@@ -19,6 +21,7 @@ public class EmployeesController(PeopleService service) : ControllerBase
     [ProducesResponseType(StatusCodes.Status404NotFound)]
     public async Task<IActionResult> GetById(Guid employeeId, CancellationToken ct)
     {
-        return Ok(await service.GetEmployeeAsync(employeeId, ct));
+        var result = await service.GetEmployeeAsync(employeeId, ct);
+        return result.ToActionResult(value => Ok(value));
     }
 }

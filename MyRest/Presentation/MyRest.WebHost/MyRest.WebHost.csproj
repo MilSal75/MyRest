@@ -23,7 +23,7 @@
 <ItemGroup>
   <ProjectReference Include="..\..\MyRest.Domain\MyRest.Domain.csproj" />
   <ProjectReference Include="..\..\MyRest.Infrastructure.EntityFramework\MyRest.Infrastructure.EntityFramework.csproj" />
-  <ProjectReference Include="..\..\MyRest.Application\MyRest.Application.csproj" />
+ <ProjectReference Include="..\..\Application\MyRest.Application.Services\MyRest.Application.Services.csproj" />
 </ItemGroup>
 
 </Project>

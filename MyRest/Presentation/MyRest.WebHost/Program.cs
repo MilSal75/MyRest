@@ -1,8 +1,6 @@
-using Microsoft.AspNetCore.Mvc;
-using Microsoft.AspNetCore.Mvc.Filters;
 using Microsoft.EntityFrameworkCore;
-using MyRest.Application;
-using MyRest.Domain.Exceptions;
+using MyRest.Application.Services;
+using MyRest.Application.Services.Abstractions;
 using MyRest.Domain.Repositories.Abstractions;
 using MyRest.Infrastructure.EntityFramework;
 using MyRest.Infrastructure.EntityFramework.RepositoriesEF;
@@ -26,17 +24,18 @@ builder.Services.AddScoped<IManagerRepository, ManagerRepository>();
 builder.Services.AddScoped<IVacationReadRepository, VacationReadRepository>();
 builder.Services.AddScoped<IWorkflowStore, WorkflowStore>();
 
-builder.Services.AddScoped<ManagerVacationsService>();
-builder.Services.AddScoped<PeopleService>();
-builder.Services.AddScoped<EmployeeVacationsService>();
-builder.Services.AddScoped<ShiftsService>();
+builder.Services.AddScoped<IManagerVacationsService, ManagerVacationsService>();
+builder.Services.AddScoped<IPeopleService, PeopleService>();
+builder.Services.AddScoped<IEmployeeVacationsService, EmployeeVacationsService>();
+builder.Services.AddScoped<IShiftsService, ShiftsService>();
 
 builder.Services.AddScoped<FluentValidation.IValidator<CreateVacationRequest>, CreateVacationRequestValidator>();
 builder.Services.AddScoped<FluentValidation.IValidator<VacationDecisionRequest>, VacationDecisionRequestValidator>();
 builder.Services.AddScoped<FluentValidation.IValidator<CreateManagerRequest>, CreateManagerRequestValidator>();
 builder.Services.AddScoped<FluentValidation.IValidator<HireEmployeeRequest>, HireEmployeeRequestValidator>();
 builder.Services.AddScoped<FluentValidation.IValidator<CreateShiftRequest>, CreateShiftRequestValidator>();
-builder.Services.AddControllers(options => options.Filters.Add<WorkflowErrorFilter>());
+
+builder.Services.AddControllers();
 builder.Services.AddEndpointsApiExplorer();
 builder.Services.AddSwaggerGen();
 
@@ -58,25 +57,3 @@ app.UseHttpsRedirection();
 app.UseAuthorization();
 app.MapControllers();
 app.Run();
-
-public class WorkflowErrorFilter : IExceptionFilter
-{
-    public void OnException(ExceptionContext context)
-    {
-        var statusCode = context.Exception switch
-        {
-            EmployeeNotBelongManagerException => StatusCodes.Status403Forbidden,
-            WorkflowException { Error: WorkflowError.BadRequest } => StatusCodes.Status400BadRequest,
-            WorkflowException { Error: WorkflowError.Forbidden } => StatusCodes.Status403Forbidden,
-            WorkflowException { Error: WorkflowError.NotFound } => StatusCodes.Status404NotFound,
-            WorkflowException { Error: WorkflowError.Conflict } => StatusCodes.Status409Conflict,
-            _ => 0
-        };
-
-        if (statusCode == 0)
-            return;
-
-        context.Result = new ObjectResult(context.Exception.Message) { StatusCode = statusCode };
-        context.ExceptionHandled = true;
-    }
-}

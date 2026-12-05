@@ -1,12 +1,12 @@
 ﻿using Microsoft.AspNetCore.Mvc;
-using MyRest.Application;
+using MyRest.Application.Services.Abstractions;
 using MyRest.WebHost.Responses.Vacations;
 
 namespace MyRest.WebHost.Controllers;
 
 [ApiController]
 [Route("api/managers/{managerId:guid}/vacations")]
-public class ManagerVacationsController(ManagerVacationsService service) : ControllerBase
+public class ManagerVacationsController(IManagerVacationsService service) : ControllerBase
 {
     [HttpGet]
     [ProducesResponseType(typeof(ManagerVacationResponse[]), StatusCodes.Status200OK)]

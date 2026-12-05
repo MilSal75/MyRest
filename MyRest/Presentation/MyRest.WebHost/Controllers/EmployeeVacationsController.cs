@@ -1,13 +1,15 @@
 ﻿using MyRest.WebHost.Filters;
 using MyRest.WebHost.Requests.Vacations;
 using Microsoft.AspNetCore.Mvc;
-using MyRest.Application;
+using MyRest.Application.Services.Abstractions;
+using MyRest.Application.Models.Vacations;
+using MyRest.WebHost.Mapping;
 
 namespace MyRest.WebHost.Controllers;
 
 [ApiController]
 [Route("api/employees/{employeeId:guid}/vacations")]
-public class EmployeeVacationsController(EmployeeVacationsService service) : ControllerBase
+public class EmployeeVacationsController(IEmployeeVacationsService service) : ControllerBase
 {
     [HttpPost]
     [TypeFilter(typeof(RequestValidationFilter<CreateVacationRequest>))]
@@ -18,8 +20,8 @@ public class EmployeeVacationsController(EmployeeVacationsService service) : Con
     public async Task<IActionResult> RequestVacation(
         Guid employeeId, CreateVacationRequest request, CancellationToken ct)
     {
-        var response = await service.RequestAsync(employeeId, request.StartDate, request.EndDate, ct);
-        return StatusCode(StatusCodes.Status201Created, response);
+        var result = await service.RequestAsync(employeeId, request.StartDate, request.EndDate, ct);
+        return result.ToActionResult(value => StatusCode(StatusCodes.Status201Created, value));
     }
 
     [HttpPost("{vacationId:guid}/approve")]
@@ -32,7 +34,8 @@ public class EmployeeVacationsController(EmployeeVacationsService service) : Con
     public async Task<IActionResult> ApproveVacation(
         Guid employeeId, Guid vacationId, VacationDecisionRequest request, CancellationToken ct)
     {
-        return Ok(await service.ApproveAsync(employeeId, vacationId, request.ManagerId, ct));
+        var result = await service.ApproveAsync(employeeId, vacationId, request.ManagerId, ct);
+        return result.ToActionResult(value => Ok(value));
     }
 
     [HttpPost("{vacationId:guid}/reject")]
@@ -45,7 +48,8 @@ public class EmployeeVacationsController(EmployeeVacationsService service) : Con
     public async Task<IActionResult> RejectVacation(
         Guid employeeId, Guid vacationId, VacationDecisionRequest request, CancellationToken ct)
     {
-        return Ok(await service.RejectAsync(employeeId, vacationId, request.ManagerId, ct));
+        var result = await service.RejectAsync(employeeId, vacationId, request.ManagerId, ct);
+        return result.ToActionResult(value => Ok(value));
     }
 }
 

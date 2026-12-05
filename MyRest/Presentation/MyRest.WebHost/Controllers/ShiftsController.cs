@@ -1,13 +1,15 @@
 ﻿using MyRest.WebHost.Filters;
 using MyRest.WebHost.Requests.Shifts;
 using Microsoft.AspNetCore.Mvc;
-using MyRest.Application;
+using MyRest.Application.Services.Abstractions;
+using MyRest.Application.Models.Shifts;
+using MyRest.WebHost.Mapping;
 
 namespace MyRest.WebHost.Controllers;
 
 [ApiController]
 [Route("api/managers/{managerId:guid}/shifts")]
-public class ShiftsController(ShiftsService service) : ControllerBase
+public class ShiftsController(IShiftsService service) : ControllerBase
 {
     [HttpPost]
     [TypeFilter(typeof(RequestValidationFilter<CreateShiftRequest>))]
@@ -18,8 +20,9 @@ public class ShiftsController(ShiftsService service) : ControllerBase
     public async Task<IActionResult> Create(
         Guid managerId, CreateShiftRequest request, CancellationToken ct)
     {
-        var response = await service.CreateAsync(managerId, request.ShiftDate, request.DurationHours, ct);
-        return CreatedAtAction(nameof(GetById), new { managerId, shiftId = response.Id }, response);
+        var result = await service.CreateAsync(managerId, request.ShiftDate, request.DurationHours, ct);
+        return result.ToActionResult(value =>
+            CreatedAtAction(nameof(GetById), new { managerId, shiftId = value.Id }, value));
     }
 
     [HttpGet]
@@ -27,7 +30,8 @@ public class ShiftsController(ShiftsService service) : ControllerBase
     [ProducesResponseType(StatusCodes.Status404NotFound)]
     public async Task<IActionResult> GetAll(Guid managerId, CancellationToken ct)
     {
-        return Ok(await service.GetAllAsync(managerId, ct));
+        var result = await service.GetAllAsync(managerId, ct);
+        return result.ToActionResult(value => Ok(value));
     }
 
     [HttpGet("{shiftId:guid}")]
@@ -35,7 +39,8 @@ public class ShiftsController(ShiftsService service) : ControllerBase
     [ProducesResponseType(StatusCodes.Status404NotFound)]
     public async Task<IActionResult> GetById(Guid managerId, Guid shiftId, CancellationToken ct)
     {
-        return Ok(await service.GetByIdAsync(managerId, shiftId, ct));
+        var result = await service.GetByIdAsync(managerId, shiftId, ct);
+        return result.ToActionResult(value => Ok(value));
     }
 
     [HttpDelete("{shiftId:guid}")]
@@ -43,7 +48,7 @@ public class ShiftsController(ShiftsService service) : ControllerBase
     [ProducesResponseType(StatusCodes.Status404NotFound)]
     public async Task<IActionResult> Delete(Guid managerId, Guid shiftId, CancellationToken ct)
     {
-        await service.DeleteAsync(managerId, shiftId, ct);
-        return NoContent();
+        var result = await service.DeleteAsync(managerId, shiftId, ct);
+        return result.ToActionResult(_ => NoContent());
     }
 }

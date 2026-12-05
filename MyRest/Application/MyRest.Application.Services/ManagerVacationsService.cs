@@ -1,20 +1,11 @@
-﻿using MyRest.Domain.Entities;
+﻿using MyRest.Application.Models.Vacations;
+using MyRest.Application.Services.Abstractions;
 using MyRest.Domain.Repositories.Abstractions;
 
-namespace MyRest.Application;
-
-public interface IVacationReadRepository
-{
-    Task<Vacation[]> GetByManagerIdAsync(
-        Guid managerId, CancellationToken cancellationToken);
-}
-
-public record ManagerVacationItem(
-    Guid Id, Guid EmployeeId, string FirstName, string LastName,
-    DateOnly StartDate, DateOnly EndDate, string Status);
+namespace MyRest.Application.Services;
 
 public class ManagerVacationsService(
-    IManagerRepository managers, IVacationReadRepository vacations)
+    IManagerRepository managers, IVacationReadRepository vacations) : IManagerVacationsService
 {
     public async Task<ManagerVacationItem[]?> GetAllAsync(
         Guid managerId, CancellationToken cancellationToken)

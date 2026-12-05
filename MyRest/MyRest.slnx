@@ -1,10 +1,13 @@
 <Solution>
-  <Project Path="MyRest.Application/MyRest.Application.csproj" />
   <Project Path="MyRest.ConsoleApp/MyRest.ConsoleApp.csproj" />
   <Project Path="MyRest.Domain.Repositories.Abstractions/MyRest.Domain.Repositories.Abstractions.csproj" Id="e613620c-62cd-4d19-b1f2-ca8af306aba0" />
   <Project Path="MyRest.Domain.ValueObjects/MyRest.Domain.ValueObjects.csproj" />
   <Project Path="MyRest.Domain/MyRest.Domain.csproj" />
   <Project Path="MyRest.Infrastructure.EntityFramework/MyRest.Infrastructure.EntityFramework.csproj" Id="9658d641-67d6-4459-9b35-8891a9080df0" />
+  <Folder Name="/Application/">
+    <Project Path="Application/MyRest.Application.Models/MyRest.Application.Models.csproj" />
+    <Project Path="Application/MyRest.Application.Services/MyRest.Application.Services.csproj" />
+  </Folder>
   <Folder Name="/Presentation/">
   <Project Path="Presentation/MyRest.WebHost/MyRest.WebHost.csproj" Id="e8fd72ee-ee5c-4dc4-aeca-551026ced671" />
 </Folder>

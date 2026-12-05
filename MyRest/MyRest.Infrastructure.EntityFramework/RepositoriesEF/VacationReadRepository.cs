@@ -1,5 +1,5 @@
 ﻿using Microsoft.EntityFrameworkCore;
-using MyRest.Application;
+using MyRest.Application.Services.Abstractions;
 using MyRest.Domain.Entities;
 
 namespace MyRest.Infrastructure.EntityFramework.RepositoriesEF;

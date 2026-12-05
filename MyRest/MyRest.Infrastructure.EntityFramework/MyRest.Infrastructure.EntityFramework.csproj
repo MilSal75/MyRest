@@ -21,7 +21,7 @@
 
   <ItemGroup>
     <ProjectReference Include="..\MyRest.Domain.Repositories.Abstractions\MyRest.Domain.Repositories.Abstractions.csproj" />
-    <ProjectReference Include="..\MyRest.Application\MyRest.Application.csproj" />
+    <ProjectReference Include="..\Application\MyRest.Application.Services\MyRest.Application.Services.csproj" />
   </ItemGroup>
 
 </Project>
